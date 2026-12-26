@@ -1,0 +1,346 @@
+"""Name, model, cost, tooltip, trigger, condition and bonus (once per game)."""
+ITEMS=[
+ ('王冠','crown',4,'开局得300分','start','',300),
+ ('护符','charm',3,'首次爆骰可重掷','retry','',0),
+ ('钱袋','purse',2,'首次收分加150','bank','',150),
+ ('狼牙','fang',2,'首次三同加200','pick','max:3..',200),
+ ('铜铃','bell',1,'首次选5加75','pick','f5:1..',75),
+ ('密钥','key',1,'单选一个1加100','pick','taken:1 f1:1',100),
+ ('蔷薇','rose',2,'同选1和5加175','pick','f1:1.. f5:1..',175),
+ ('手抄本','book',2,'至少两个1加200','pick','f1:2..',200),
+ ('双烛','candles',2,'至少两个5加225','pick','f5:2..',225),
+ ('蓝宝戒','ring',3,'一次选两颗加225','pick','taken:2',225),
+ ('骑士剑','sword',2,'一次选三颗加225','pick','taken:3',225),
+ ('战斧','axe',2,'选至少四颗加300','pick','taken:4..',300),
+ ('卷轴','scroll',2,'任意顺子加400','pick','run:1',400),
+ ('冰晶','crystal',2,'四同或以上加500','pick','max:4..',500),
+ ('圣杯','goblet',3,'一次选六颗加600','pick','taken:6',600),
+ ('猎箭','arrow',1,'仅剩一骰得分加300','pick','free:1',300),
+ ('羽笔','quill',1,'已有300轮分再加125','pick','pot:300..',125),
+ ('火炬','torch',2,'本轮第3掷得分加250','pick','rolls:3',250),
+ ('四叶草','clover',1,'本轮首掷单选5加125','pick','rolls:1 taken:1 f5:1',125),
+ ('船锚','anchor',3,'本轮首掷收分加225','bank','rolls:1',225),
+ ('宝箱','chest',3,'收分至少700加300','bank','amount:700..',300),
+ ('圆盾','shield',2,'收分至多200加175','bank','amount:..200',175),
+ ('沙漏','hourglass',3,'落后500以上收分加325','bank','gap:500..',325),
+ ('战旗','banner',2,'总分已满3000收分加225','bank','prior:3000..',225),
+ ('天平','scales',3,'比分持平时收分加250','bank','gap:0',250),
+ ('红心','heart',2,'爆骰保一半，最多300','bust','pot:1..',-1),
+ ('药瓶','vial',1,'爆骰保最多100分','bust','pot:1..',100),
+ ('马蹄铁','shoe',3,'全留后续掷加350','hot','',350),
+ ('角盔','helm',2,'剩至多两骰收分加275','bank','free:..2',275),
+ ('晨星','star',5,'爆骰保最多800分','bust','pot:1..',800),
+]
+
+# Front elevations. Material-specific relief gives both players the same silhouette.
+SHAPES={
+'key':"""
+..GGG..
+.GY.YG.
+.G...G.
+.GY.YG.
+..GGG..
+...G...
+...G...
+...GGG.
+...G...
+...GGG.
+""",
+'rose':"""
+..RR.RR..
+.RDDRRDR.
+RDRRRRDDR
+RDRDDRYDR
+.DRRRRDD.
+..DDDDD..
+....L..LL
+.LL.L.LL.
+..LLLL...
+....L....
+""",
+'book':"""
+GGGGGGGGG
+GWWWWWWWG
+GDRRRRRRG
+GDRRGRRRG
+GDRGYGRRG
+GDRRGRRRG
+GDRRRRRRG
+GGGGGGGGG
+..D......
+""",
+'candles':"""
+..Y...Y..
+.YRY.YRY.
+..R...R..
+..W...W..
+..W...W..
+..W...W..
+.GGG.GGG.
+..GGGGG..
+....G....
+..GGGGG..
+""",
+'ring':"""
+...TTT...
+..TWWTT..
+...TTT...
+.GGGYGGG.
+GG.....GG
+G.......G
+G.......G
+GG.....GG
+.GGGGGGG.
+""",
+'sword':"""
+....W....
+...WIW...
+...WIW...
+...WIW...
+...WIW...
+...WIW...
+.G.WIW.G.
+.GGGTGGG.
+....B....
+....B....
+....G....
+""",
+'axe':"""
+.W..B..W.
+WIIGBGIIW
+WIIIYIIIW
+WIIGBGIIW
+.W..B..W.
+....B....
+....G....
+....B....
+....B....
+....G....
+""",
+'scroll':"""
+..GGGGGGG
+.GWWWWWWG
+.WIIBIIW.
+.WWWWWWW.
+.WIBIBIW.
+.WWWWWWW.
+.WWDDWWW.
+.WDRRDWW.
+GGGDDGGG.
+""",
+'crystal':"""
+....W....
+...WTT...
+..WTTTL..
+..WTTTL..
+..WTTTL..
+..TTTTL..
+.GGGYGGG.
+..GGGGG..
+...BBB...
+""",
+'goblet':"""
+GGGGGGGGG
+.GYYYYYG.
+.GGRRRGG.
+..GGRGG..
+...GGG...
+....G....
+...GYG...
+....G....
+..GGGGG..
+.GGYYYGG.
+""",
+'arrow':"""
+....W....
+...WIW...
+..WIIIW..
+.WIIIIIW.
+....B....
+....B....
+....B....
+..R.B.R..
+..RRBRR..
+..RRBRR..
+..R...R..
+""",
+'quill':"""
+.......WW
+.....WWIW
+....WWIWW
+...WWIWW.
+..WWI.W..
+..WIWW...
+..IWW....
+.G.......
+G........
+""",
+'torch':"""
+....Y....
+..Y.Y.R..
+.RYRY.YR.
+.RYYWYYR.
+..RYYYR..
+...RRR...
+..GGGGG..
+...BBB...
+...GBG...
+....B....
+....B....
+""",
+'clover':"""
+.LL...LL.
+LTTL.LTTL
+LTTL.LTTL
+.LLLYLLL.
+..LYGYL..
+.LLLYLLL.
+LTTL.LTTL
+.LL.L.LL.
+....LL...
+.....LL..
+""",
+'anchor':"""
+...GGG...
+...G.G...
+...GGG...
+.IIIIIII.
+....I....
+W...I...W
+WI..I..IW
+.II.I.II.
+..IIIII..
+....I....
+""",
+'chest':"""
+..GGGGGGG..
+.GBBGBBBBG.
+GBBBGBBBBBG
+GGGGGGGGGGG
+DDDDGYGDDDD
+GBBBGGGBBBG
+GBBBBBBBBBG
+GGGGGGGGGGG
+""",
+'shield':"""
+...GGG...
+.GGDDDRG.
+GDRRRRRDG
+GDRRGRRDG
+GDRGYGRDG
+GDRRGRRDG
+.GDRRRDG.
+..GDDDG..
+...GGG...
+""",
+'hourglass':"""
+GGGGGGGGG
+.BWWWWWB.
+.BWYYYWB.
+.B.WYW.B.
+.B..Y..B.
+.B.W.W.B.
+.BW.Y.WB.
+.BWYYYWB.
+GGGGGGGGG
+""",
+'banner':"""
+.G.......
+.GGGGGGGG
+.BDRRRRRD
+.BDRRYRRD
+.BDRYYYRD
+.BDRRYRRD
+.BDRRRRRD
+.B.DRDRD.
+.B..D.D..
+.B.......
+""",
+'scales':"""
+.....G.....
+....GGG....
+.GGGGYGGGG.
+.B...G...B.
+B.B..G..B.B
+B.B..G..B.B
+GGG..G..GGG
+.G..GYG..G.
+.....G.....
+...GGGGG...
+""",
+'heart':"""
+.RRR.RRR.
+RYRRRRRRD
+RYYRRRRRD
+RRRRRRRDD
+.RRRRRDD.
+..RRRDD..
+...RDD...
+....D....
+""",
+'vial':"""
+...BBB...
+..WWWWW..
+...W.W...
+...W.W...
+..W...W..
+.WTTTTTW.
+WTTWTTTLW
+WTTTTTLLW
+.WTTTLLW.
+..WWWWW..
+""",
+'shoe':"""
+GG.....GG
+GY.....YG
+GG.....GG
+GY.....YG
+GG.....GG
+GYG...GYG
+.GGGYGGG.
+..GGGGG..
+""",
+'helm':"""
+W.......W
+WI.....IW
+WIGGGGGIW
+.GIIGIIG.
+..IIGII..
+..GGYGG..
+..B.G.B..
+..I.G.I..
+..II.II..
+""",
+'star':"""
+.....Y.....
+....GYG....
+....GYG....
+GGGGYYYGGGG
+.GYYYWYYYG.
+..GYYWYYG..
+...GYWYG...
+..GYYGYYG..
+..GYG.GYG..
+.GG.....GG.
+""",
+}
+
+def make_models(cube,export):
+    palette={'G':(5,3.1),'Y':(6,3.6),'B':(2,2.4),'R':(13,3.25),'D':(15,2.8),
+             'T':(14,3.5),'W':(11,3.3),'I':(10,2.72),'L':(9,2.76)}
+    assert set(SHAPES)=={v[1] for v in ITEMS[5:]}
+    for name,key,*_ in ITEMS[5:]:
+        rows=SHAPES[key].strip().splitlines()
+        w,h=len(rows[0]),len(rows)
+        step=13.5/max(w,h)
+        for r,row in enumerate(rows):
+            assert len(row)==w,(key,row,w)
+            x=0
+            while x<w:
+                end=x+1
+                while end<w and row[end]==row[x]:end+=1
+                if row[x]!='.':
+                    color,depth=palette[row[x]]
+                    cube(name,(x+end-w)*step/2,((h-1)/2-r)*step,0,(end-x)*step,step,depth,color)
+                x=end
+        export(key)
